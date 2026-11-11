@@ -1,0 +1,20 @@
+# Секреты
+.env
+*.session
+*.session-journal
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Данные бота
+*.db
+temp_downloads/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

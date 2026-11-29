@@ -1,112 +1,87 @@
 # Telegram Converter & Downloader Bot
 
-Многофункциональный Telegram-бот на Python (Aiogram 3), поддерживающий:
-- **Скачивание видео** с TikTok (**без водяного знака**), Instagram (Reels/посты) и YouTube (Shorts/видео).
-- **Файлы и форматы**:
-  - **Сделать PDF**: объединение нескольких фотографий в один качественный PDF файл или прямая конвертация текстовых документов (`.docx`, `.txt`) в PDF.
-  - **Поменять расширение фото**: быстрая смена формата между `JPEG`, `PNG`, `WEBP`, `BMP`.
-- **Конвертер валют** с актуальными курсами и удобным интерфейсом:
-  - `KGS <-> RUB` (Кыргызский сом <-> Российский рубль)
-  - `KGS <-> USD` (Кыргызский сом <-> Доллар США)
-  - `KGS <-> CNY` (Кыргызский сом <-> Китайский юань)
-  - `KGS <-> KZT` (Кыргызский сом <-> Казахский тенге)
-- **История операций**: сохранение последних действий пользователя (конвертации, создание PDF, загрузки видео) в базе данных SQLite.
+Telegram-бот на Python (Aiogram 3) для скачивания видео, работы с файлами и конвертации валют.
 
----
+## Возможности
+
+- Скачивание видео из TikTok (без водяного знака), Instagram (Reels и посты) и YouTube (Shorts и обычные ролики).
+- Сборка нескольких фотографий в один PDF и конвертация документов `.docx` и `.txt` в PDF.
+- Смена формата изображений между `JPEG`, `PNG`, `WEBP` и `BMP`.
+- Конвертация валют в парах `KGS` с `RUB`, `USD`, `CNY` и `KZT` по текущему курсу.
+- Сохранение истории операций пользователя в SQLite.
 
 ## Быстрый старт
 
-### 1. Создание виртуального окружения и установка зависимостей
-Откройте терминал (PowerShell или Командную строку) в папке проекта:
+### 1. Виртуальное окружение и зависимости
 
 ```bash
 cd telegram-converter-bot
-
-# Создаем виртуальное окружение
 python -m venv venv
-
-# Активируем окружение (Windows)
 .\venv\Scripts\activate
-
-# Устанавливаем библиотеки
 pip install -r requirements.txt
 ```
 
-### 2. Настройка токена бота
-1. Перейдите в Telegram к [@BotFather](https://t.me/BotFather) и создайте нового бота командой `/newbot`.
-2. Скопируйте полученный API токен (например: `123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ`).
-3. Создайте файл `.env` на основе примера `.env.example`:
+### 2. Токен бота
+
+Создайте бота через [@BotFather](https://t.me/BotFather) командой `/newbot`, скопируйте токен и создайте `.env` из шаблона:
 
 ```bash
 copy .env.example .env
 ```
 
-4. Откройте `.env` и вставьте ваш токен:
+Добавьте токен в `.env`:
+
 ```env
 BOT_TOKEN=123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ
 ```
 
-### 3. Запуск бота
+### 3. Запуск
+
 ```bash
 python bot.py
 ```
 
-После этого откройте вашего бота в Telegram и отправьте команду `/start`!
+## Отправка файлов до 2 ГБ
 
----
+Стандартный Bot API ограничивает размер файлов 50 МБ. Чтобы отправлять файлы до 2000 МБ, используйте локальный сервер Telegram Bot API:
 
-## Отправка файлов до 2 ГБ (Локальный сервер Telegram Bot API)
-
-По умолчанию Telegram ограничивает ботов 50 МБ. Чтобы отправлять файлы **до 2000 МБ (2 ГБ)**:
 1. Установите [Docker Desktop](https://www.docker.com/products/docker-desktop/).
-2. Получите бесплатные `TELEGRAM_API_ID` и `TELEGRAM_API_HASH` на [my.telegram.org](https://my.telegram.org).
-3. Укажите их в файле `.env`.
-4. Запустите локальный сервер командой:
+2. Получите `TELEGRAM_API_ID` и `TELEGRAM_API_HASH` на [my.telegram.org](https://my.telegram.org) и добавьте их в `.env`.
+3. Запустите контейнер:
    ```bash
    docker compose up -d
    ```
-5. В `.env` или `config.py` укажите:
+4. Укажите в `.env` или `config.py`:
    ```env
    MAX_FILE_SIZE_MB=2000
    LOCAL_BOT_API_URL=http://localhost:8081
    ```
-   И перезапустите бота: `python bot.py`.
-
----
+5. Перезапустите `python bot.py`.
 
 ## Структура проекта
 
-```
+```text
 telegram-converter-bot/
-├── bot.py                  # Главная точка входа (запуск бота и регистрация роутеров)
-├── config.py               # Загрузка переменных окружения и путей
-├── database.py             # Асинхронная работа с SQLite (история действий)
-├── keyboards.py            # Меню-клавиатуры (Reply и Inline кнопки)
-├── states.py               # FSM состояния (машина состояний aiogram)
-├── requirements.txt        # Список зависимостей
-├── .env.example            # Шаблон файла конфигурации
-│
-├── handlers/               # Обработчики событий бота
+├── bot.py                  # Точка входа и регистрация роутеров
+├── config.py               # Переменные окружения и пути
+├── database.py             # Работа с SQLite (история операций)
+├── keyboards.py            # Reply- и Inline-клавиатуры
+├── states.py               # Состояния FSM
+├── requirements.txt        # Зависимости
+├── .env.example            # Шаблон конфигурации
+├── handlers/
 │   ├── __init__.py
-│   ├── common.py           # /start, /help, главное меню, просмотр и очистка истории
-│   ├── files.py            # Создание PDF и изменение расширения изображений
-│   ├── video.py            # Загрузка видео (TikTok без водяного знака, Instagram, YT)
-│   └── currency.py         # Конвертер валютных пар с KGS
-│
-└── utils/                  # Вспомогательные модули
-    ├── pdf_converter.py    # Преобразование фото и docx/txt в PDF
-    ├── image_converter.py  # Смена форматов изображений с помощью Pillow
-    ├── video_downloader.py # Интеграция с yt-dlp для чистого скачивания видео
-    └── currency_api.py     # Получение курсов валют и расчёт обмена
+│   ├── common.py           # /start, /help, меню и история
+│   ├── files.py            # Сборка PDF и смена формата фото
+│   ├── video.py            # Загрузка видео из TikTok, Instagram, YouTube
+│   └── currency.py         # Конвертер валют к KGS
+└── utils/
+    ├── pdf_converter.py    # Фото и docx/txt в PDF
+    ├── image_converter.py  # Конвертация изображений через Pillow
+    ├── video_downloader.py # Загрузка видео через yt-dlp
+    └── currency_api.py     # Получение курсов валют
 ```
 
----
+## Стек
 
-## Технологии
-- **Python 3.10+**
-- **Aiogram 3.x** - современный асинхронный фреймворк для Telegram ботов.
-- **yt-dlp** - мощный инструмент для скачивания видео с TikTok без водяных знаков, Instagram и YouTube.
-- **Pillow (PIL)** - конвертация изображений и сборка многостраничных PDF.
-- **ReportLab & python-docx** - конвертация текстовых файлов и DOCX в PDF.
-- **aiosqlite** - асинхронная база данных SQLite для сохранения истории операций.
-- **aiohttp** - получение актуальных курсов валют в реальном времени.
+Python 3.10+, Aiogram 3, yt-dlp, Pillow, ReportLab, python-docx, aiosqlite, aiohttp.
